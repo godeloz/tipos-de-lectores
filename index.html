@@ -96,6 +96,22 @@
   }
   .btn-ghost:hover{ background:var(--paper); }
 
+  .name-input{
+    width:100%;
+    font-family:'Work Sans', sans-serif;
+    font-size:15px;
+    color:var(--ink);
+    background:var(--parchment);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:13px 16px;
+    margin-bottom:20px;
+    outline:none;
+    transition:border-color 0.15s ease;
+  }
+  .name-input:focus{ border-color:var(--coral); }
+  .name-input::placeholder{ color:var(--muted); }
+
   /* ---------- QUESTION ---------- */
   .quiz-card{
     background:var(--paper);
@@ -179,6 +195,36 @@
     flex-direction:column;
     overflow:hidden;
     border:1px solid var(--line);
+  }
+  .holder-row{
+    position:relative;
+    padding-top:12px;
+  }
+  .holder-row .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:9px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 2px;
+  }
+  .holder-name{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-style:italic;
+    font-size:14px;
+    color:var(--ink);
+    margin:0;
+  }
+  @media (max-width:480px){
+    .passport{
+      aspect-ratio:auto;
+      overflow:visible;
+      padding:22px 20px 18px;
+    }
+    .seal{ display:none; }
+    .description{ font-size:11.5px; }
+    .lema{ font-size:13px; }
   }
   .passport::before{
     content:"";
@@ -474,6 +520,10 @@
           <div class="brand">Club de Lectura<strong>Pasaporte de Lector/a</strong></div>
           <div class="doc-number"></div>
         </div>
+        <div class="holder-row">
+          <p class="eyebrow">Expedido a nombre de</p>
+          <p class="holder-name"></p>
+        </div>
         <div class="emblem-row">
           <div class="emblem"></div>
           <div class="identity">
@@ -516,6 +566,16 @@
       <div class="result-actions">
         <button class="btn btn-ghost" id="gallery-back-btn">Volver a mi resultado</button>
       </div>
+    </div>
+  </section>
+
+  <!-- NAME INPUT -->
+  <section class="screen" id="screen-name">
+    <div class="intro">
+      <p class="eyebrow">Un último paso</p>
+      <h1>Tu pasaporte lector se expedirá a nombre de:</h1>
+      <input type="text" id="holder-input" class="name-input" placeholder="Escribí tu nombre">
+      <button class="btn" id="request-visa-btn">Solicitar visa</button>
     </div>
   </section>
 
@@ -659,14 +719,16 @@ const ARCHETYPES = {
 /* ---------------- STATE ---------------- */
 let currentQuestion = 0;
 let myResultCode = null;
+let holderName = '';
 const answers = [];
 
 const screenIntro = document.getElementById('screen-intro');
 const screenQuiz = document.getElementById('screen-quiz');
+const screenName = document.getElementById('screen-name');
 const screenResult = document.getElementById('screen-result');
 const screenGallery = document.getElementById('screen-gallery');
 const screenTypeDetail = document.getElementById('screen-type-detail');
-const ALL_SCREENS = [screenIntro, screenQuiz, screenResult, screenGallery, screenTypeDetail];
+const ALL_SCREENS = [screenIntro, screenQuiz, screenName, screenResult, screenGallery, screenTypeDetail];
 
 document.getElementById('start-btn').addEventListener('click', () => {
   currentQuestion = 0;
@@ -678,8 +740,21 @@ document.getElementById('start-btn').addEventListener('click', () => {
 document.getElementById('restart-btn').addEventListener('click', () => {
   currentQuestion = 0;
   answers.length = 0;
+  holderName = '';
+  document.getElementById('holder-input').value = '';
   showScreen(screenIntro);
 });
+
+document.getElementById('request-visa-btn').addEventListener('click', submitHolderName);
+document.getElementById('holder-input').addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') submitHolderName();
+});
+
+function submitHolderName(){
+  const input = document.getElementById('holder-input');
+  holderName = input.value.trim() || 'Lector/a del Club';
+  showResult();
+}
 
 document.getElementById('see-all-btn').addEventListener('click', () => {
   renderGallery();
@@ -751,7 +826,7 @@ function selectAnswer(value){
     renderQuestion();
   } else {
     document.getElementById('progress-fill').style.width = '100%';
-    setTimeout(showResult, 250);
+    setTimeout(() => showScreen(screenName), 250);
   }
 }
 
@@ -766,7 +841,7 @@ function calculateCode(){
   return axis1 + axis2 + axis3;
 }
 
-function fillPassport(container, code){
+function fillPassport(container, code, holder){
   const type = ARCHETYPES[code];
 
   container.style.setProperty('--type-accent', type.color);
@@ -776,6 +851,16 @@ function fillPassport(container, code){
   container.querySelector('.type-name').textContent = type.name;
   container.querySelector('.lema').textContent = `"${type.lema}"`;
   container.querySelector('.description').textContent = type.description;
+
+  const holderRow = container.querySelector('.holder-row');
+  if(holderRow){
+    if(holder){
+      holderRow.style.display = '';
+      holderRow.querySelector('.holder-name').textContent = holder;
+    } else {
+      holderRow.style.display = 'none';
+    }
+  }
 
   container.querySelector('.emblem').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="${type.color}" stroke-width="1.4">${type.icon}</svg>`;
 
@@ -804,7 +889,7 @@ function fillPassport(container, code){
 
 function showResult(){
   myResultCode = calculateCode();
-  fillPassport(document.getElementById('passport-card'), myResultCode);
+  fillPassport(document.getElementById('passport-card'), myResultCode, holderName);
   showScreen(screenResult);
 }
 
