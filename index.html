@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Qué tipo de lector/a sos? — Club de Lectura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --gold:#C9962F;
+    --coral:#E2593F;
+    --ink:#1F2A24;
+    --muted:#6E7C74;
+    --line:#DDD6C7;
+    --parchment:#F7F3E9;
+    --paper:#FBF8F1;
+    --type-accent:#8B6F8E;
+    --type-accent-soft:#ECE5EC;
+  }
+  *{box-sizing:border-box;}
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:40px 20px;
+    background:var(--parchment);
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(201,150,47,0.06), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(226,89,63,0.05), transparent 40%);
+    font-family:'Work Sans', sans-serif;
+    color:var(--ink);
+  }
+
+  .app{ width:100%; max-width:520px; }
+  .screen{ display:none; }
+  .screen.active{ display:block; animation:fadeIn 0.5s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------- INTRO ---------- */
+  .intro{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:44px 36px;
+    text-align:center;
+    box-shadow:0 20px 40px -20px rgba(31,42,36,0.25);
+  }
+  .intro .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--coral);
+    margin:0 0 12px;
+  }
+  .intro h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:30px;
+    line-height:1.15;
+    margin:0 0 16px;
+  }
+  .intro p{
+    font-size:14.5px;
+    line-height:1.6;
+    color:var(--muted);
+    margin:0 0 30px;
+  }
+  .btn{
+    font-family:'Space Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    padding:14px 26px;
+    border-radius:4px;
+    cursor:pointer;
+    transition:background 0.15s ease, transform 0.1s ease;
+  }
+  .btn:hover{ background:#334438; }
+  .btn:active{ transform:translateY(1px); }
+  .btn:disabled{ opacity:0.6; cursor:progress; }
+  .btn-ghost{
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--line);
+  }
+  .btn-ghost:hover{ background:var(--paper); }
+
+  /* ---------- QUESTION ---------- */
+  .quiz-card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:36px 32px;
+    box-shadow:0 20px 40px -20px rgba(31,42,36,0.25);
+  }
+  .progress-track{
+    height:4px;
+    background:var(--line);
+    border-radius:4px;
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--coral);
+    width:0%;
+    transition:width 0.4s ease;
+  }
+  .progress-label{
+    font-family:'Space Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 26px;
+  }
+  .question-text{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:21px;
+    line-height:1.3;
+    margin:0 0 26px;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .option{
+    text-align:left;
+    background:var(--parchment);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:15px 18px;
+    font-family:'Work Sans', sans-serif;
+    font-size:14.5px;
+    color:var(--ink);
+    cursor:pointer;
+    transition:border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  }
+  .option:hover{ border-color:var(--coral); background:var(--paper); }
+  .option:active{ transform:scale(0.99); }
+
+  /* ---------- PASSPORT RESULT ---------- */
+  .result-wrap{ display:flex; flex-direction:column; align-items:center; gap:24px; }
+  .stage-label{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+    text-align:center;
+  }
+
+  .passport{
+    position:relative;
+    width:420px;
+    max-width:92vw;
+    aspect-ratio: 5 / 7.8;
+    background:var(--paper);
+    border-radius:6px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.6) inset,
+      0 20px 40px -12px rgba(31,42,36,0.35),
+      0 2px 6px rgba(31,42,36,0.12);
+    padding:26px 26px 22px;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .passport::before{
+    content:"";
+    position:absolute;
+    inset:8px;
+    border:1px solid var(--type-accent);
+    border-radius:3px;
+    opacity:0.35;
+    pointer-events:none;
+  }
+  .guilloche{
+    position:absolute;
+    inset:0;
+    opacity:0.10;
+    pointer-events:none;
+    background-image: repeating-radial-gradient(circle at 0 0, transparent 0, transparent 10px, var(--type-accent) 11px);
+    background-size: 26px 26px;
+    mix-blend-mode:multiply;
+  }
+  .passport-header{
+    position:relative;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--line);
+  }
+  .brand{
+    font-family:'Space Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+    line-height:1.6;
+  }
+  .brand strong{
+    display:block;
+    font-size:11px;
+    color:var(--ink);
+    letter-spacing:0.1em;
+  }
+  .doc-number{
+    font-family:'Space Mono', monospace;
+    font-size:10px;
+    color:var(--coral);
+    letter-spacing:0.08em;
+    text-align:right;
+  }
+  .emblem-row{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:18px 0 14px;
+  }
+  .emblem{
+    width:56px;
+    height:56px;
+    flex-shrink:0;
+    border-radius:50%;
+    background:var(--type-accent-soft);
+    border:1.5px solid var(--type-accent);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .emblem svg{ width:28px; height:28px; }
+  .identity .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 3px;
+  }
+  .identity h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:22px;
+    line-height:1.08;
+    color:var(--ink);
+    margin:0;
+  }
+  .lema{
+    position:relative;
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:14px;
+    line-height:1.4;
+    color:var(--ink);
+    padding:2px 0 14px 14px;
+    border-left:2px solid var(--type-accent);
+    margin-bottom:2px;
+  }
+  .description{
+    position:relative;
+    font-family:'Work Sans', sans-serif;
+    font-weight:400;
+    font-size:12px;
+    line-height:1.5;
+    color:var(--ink);
+    padding-bottom:12px;
+  }
+  .traits{
+    position:relative;
+    padding:0 0 14px;
+    border-top:1px solid var(--line);
+    padding-top:12px;
+  }
+  .traits .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 8px;
+  }
+  .trait-pills{ display:flex; gap:8px; flex-wrap:wrap; }
+  .trait-pills span{
+    font-family:'Space Mono', monospace;
+    font-size:10px;
+    color:var(--ink);
+    background:var(--type-accent-soft);
+    border:1px solid var(--type-accent);
+    padding:4px 9px;
+    border-radius:20px;
+  }
+  .spacer{ flex:1; }
+  .seal{
+    position:absolute;
+    right:20px;
+    bottom:64px;
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    border:1.5px solid var(--gold);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    transform:rotate(-11deg);
+    opacity:0.85;
+    pointer-events:none;
+  }
+  .seal::before{
+    content:"";
+    position:absolute;
+    inset:5px;
+    border:1px solid var(--gold);
+    border-radius:50%;
+  }
+  .seal span{
+    font-family:'Space Mono', monospace;
+    font-size:7px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--gold);
+    line-height:1.3;
+  }
+  .visado{
+    position:relative;
+    border-top:1px dashed var(--line);
+    padding-top:12px;
+    margin-top:4px;
+  }
+  .visado .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--coral);
+    margin:0 0 8px;
+  }
+  .visado ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+  .visado li{
+    font-family:'Work Sans', sans-serif;
+    font-size:12.5px;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .visado li::before{
+    content:"";
+    width:5px; height:5px;
+    border-radius:50%;
+    background:var(--gold);
+    flex-shrink:0;
+  }
+  .passport-footer{
+    position:relative;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    padding-top:14px;
+    margin-top:12px;
+    border-top:1px solid var(--line);
+    font-family:'Space Mono', monospace;
+    font-size:9px;
+    color:var(--muted);
+    letter-spacing:0.04em;
+  }
+
+  .result-actions{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+
+  /* ---------- GALLERY ---------- */
+  .gallery-wrap{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .gallery-intro{
+    font-size:13.5px;
+    color:var(--muted);
+    margin:0 0 20px;
+    text-align:center;
+  }
+  .gallery-grid{
+    width:100%;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:24px;
+  }
+  .gallery-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:14px;
+    cursor:pointer;
+    text-align:left;
+    transition:border-color 0.15s ease, transform 0.1s ease;
+  }
+  .gallery-item:hover{ border-color:var(--gallery-color, var(--coral)); transform:translateY(-1px); }
+  .gallery-item .swatch{
+    width:30px; height:30px;
+    border-radius:50%;
+    flex-shrink:0;
+    background:var(--gallery-color, var(--muted));
+    border:1.5px solid rgba(31,42,36,0.15);
+  }
+  .gallery-item .gallery-name{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:13.5px;
+    line-height:1.2;
+    color:var(--ink);
+  }
+  .gallery-item .gallery-code{
+    font-family:'Space Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  @media (max-width:420px){
+    .gallery-grid{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- INTRO -->
+  <section class="screen active" id="screen-intro">
+    <div class="intro">
+      <p class="eyebrow">Club de Lectura</p>
+      <h1>¿Qué tipo de lector/a sos?</h1>
+      <p>15 preguntas, dos opciones cada una. Al final vas a recibir tu Pasaporte de Lector/a: tu perfil, tus rasgos y con quiénes del club leés mejor.</p>
+      <button class="btn" id="start-btn">Empezar el test</button>
+    </div>
+  </section>
+
+  <!-- QUESTION -->
+  <section class="screen" id="screen-quiz">
+    <div class="quiz-card">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <p class="progress-label" id="progress-label">Pregunta 1 de 15</p>
+      <h2 class="question-text" id="question-text"></h2>
+      <div class="options" id="options"></div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="screen-result">
+    <div class="result-wrap">
+      <p class="stage-label">Tu resultado</p>
+
+      <div class="passport" id="passport-card">
+        <div class="guilloche"></div>
+        <div class="passport-header">
+          <div class="brand">Club de Lectura<strong>Pasaporte de Lector/a</strong></div>
+          <div class="doc-number"></div>
+        </div>
+        <div class="emblem-row">
+          <div class="emblem"></div>
+          <div class="identity">
+            <p class="eyebrow">Tipo de lector/a</p>
+            <h1 class="type-name"></h1>
+          </div>
+        </div>
+        <p class="lema"></p>
+        <p class="description"></p>
+        <div class="traits">
+          <p class="eyebrow">Rasgos</p>
+          <div class="trait-pills"></div>
+        </div>
+        <div class="spacer"></div>
+        <div class="seal"><span>Club de<br>Lectura</span></div>
+        <div class="visado">
+          <p class="eyebrow">Visado válido para leer con</p>
+          <ul class="compatible-list"></ul>
+        </div>
+        <div class="passport-footer">
+          <span class="issued-date"></span>
+          <span>Válido indefinidamente</span>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn" id="download-btn">Descargar pasaporte</button>
+        <button class="btn btn-ghost" id="see-all-btn">Ver todos los tipos de lectores</button>
+        <button class="btn btn-ghost" id="restart-btn">Repetir el test</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="screen" id="screen-gallery">
+    <div class="gallery-wrap">
+      <p class="stage-label">Los 8 tipos de lector/a</p>
+      <p class="gallery-intro">Tocá un tipo para ver su pasaporte completo.</p>
+      <div class="gallery-grid" id="gallery-grid"></div>
+      <div class="result-actions">
+        <button class="btn btn-ghost" id="gallery-back-btn">Volver a mi resultado</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TYPE DETAIL -->
+  <section class="screen" id="screen-type-detail">
+    <div class="result-wrap">
+      <p class="stage-label" id="detail-label">Tipo de lector/a</p>
+
+      <div class="passport" id="passport-card-detail">
+        <div class="guilloche"></div>
+        <div class="passport-header">
+          <div class="brand">Club de Lectura<strong>Pasaporte de Lector/a</strong></div>
+          <div class="doc-number"></div>
+        </div>
+        <div class="emblem-row">
+          <div class="emblem"></div>
+          <div class="identity">
+            <p class="eyebrow">Tipo de lector/a</p>
+            <h1 class="type-name"></h1>
+          </div>
+        </div>
+        <p class="lema"></p>
+        <p class="description"></p>
+        <div class="traits">
+          <p class="eyebrow">Rasgos</p>
+          <div class="trait-pills"></div>
+        </div>
+        <div class="spacer"></div>
+        <div class="seal"><span>Club de<br>Lectura</span></div>
+        <div class="visado">
+          <p class="eyebrow">Visado válido para leer con</p>
+          <ul class="compatible-list"></ul>
+        </div>
+        <div class="passport-footer">
+          <span class="issued-date"></span>
+          <span>Válido indefinidamente</span>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn" id="download-detail-btn">Descargar pasaporte</button>
+        <button class="btn btn-ghost" id="detail-back-btn">Volver a todos los tipos</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+
+const QUESTIONS = [
+  { axis:'ir', text:"¿Cuál es el combustible de tu lectura?", options:[{t:"El viaje hacia el interior", v:"i"},{t:"La conexión con los otros", v:"r"}] },
+  { axis:'ir', text:"Prefiero leer", options:[{t:"Solo, en silencio", v:"i"},{t:"Para después discutirlo con alguien", v:"r"}] },
+  { axis:'ir', text:"Mi lugar ideal para leer es", options:[{t:"Un rincón apartado", v:"i"},{t:"Un café lleno de gente", v:"r"}] },
+  { axis:'ir', text:"Un libro me atrapa cuando", options:[{t:"Me hace reflexionar sobre mí", v:"i"},{t:"Me dan ganas de salir a vivir algo", v:"r"}] },
+  { axis:'ir', text:"Al terminar un libro, lo primero que hago es", options:[{t:"Guardarlo en mi memoria", v:"i"},{t:"Recomendarlo a alguien", v:"r"}] },
+
+  { axis:'tf', text:"Elijo un libro por", options:[{t:"Lo que me enseña", v:"t"},{t:"Cómo me hace sentir", v:"f"}] },
+  { axis:'tf', text:"Lo que más recuerdo de una historia es", options:[{t:"Su estructura y argumentos", v:"t"},{t:"Sus personajes y emociones", v:"f"}] },
+  { axis:'tf', text:"Un buen final es el que", options:[{t:"Me sorprende por su lógica", v:"t"},{t:"Me conmueve", v:"f"}] },
+  { axis:'tf', text:"Presto más atención a", options:[{t:"La trama y sus mecanismos", v:"t"},{t:"El tono y la atmósfera", v:"f"}] },
+  { axis:'tf', text:"Disfruto más un libro que", options:[{t:"Me hace pensar y cuestionar", v:"t"},{t:"Me hace llorar o reír", v:"f"}] },
+
+  { axis:'av', text:"Prefiero historias sobre", options:[{t:"El mundo tal como es", v:"a"},{t:"Mundos que podrían existir", v:"v"}] },
+  { axis:'av', text:"Me atraen más los libros de", options:[{t:"No ficción o realismo", v:"a"},{t:"Ficción especulativa o fantasía", v:"v"}] },
+  { axis:'av', text:"Un libro ideal me lleva a", options:[{t:"Entender mejor lo real", v:"a"},{t:"Imaginar lo imposible", v:"v"}] },
+  { axis:'av', text:"Busco en mi próxima lectura", options:[{t:"Algo aplicable a mi vida", v:"a"},{t:"Algo que expanda mi imaginación", v:"v"}] },
+  { axis:'av', text:"Lo que más valoro en un autor es", options:[{t:"Su honestidad y precisión", v:"a"},{t:"Su capacidad de inventar mundos", v:"v"}] },
+];
+
+const TRAIT_LABELS = { i:"Interior", r:"Social", t:"Razón", f:"Emoción", a:"Realidad", v:"Imaginación" };
+
+const ARCHETYPES = {
+  ita: {
+    name:"Analista Silencioso/a",
+    lema:"Quien entiende un libro leyéndolo dos veces: una para la historia, otra para la estructura.",
+    description:"Leés para comprender, no para escapar. Preferís los libros que explican el mundo tal como es: ensayo, no ficción, biografías rigurosas. Rara vez compartís tus impresiones mientras leés — necesitás terminar, procesar, y recién ahí hablar, si es que hablás.",
+    color:"#6C89A3", soft:"#E7EDF2",
+    compatible:["itv","rta"],
+    icon:'<path d="M15 15l5 5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0z" stroke-linecap="round" stroke-linejoin="round"/>'
+  },
+  itv: {
+    name:"Explorador/a de Ideas",
+    lema:"Quien necesita que un libro le muestre algo que todavía no existe.",
+    description:"Te atraen los libros que estiran los límites de lo posible sin dejar de tener lógica interna: ciencia ficción, filosofía especulativa, futuros imaginados. No necesitás que una historia sea posible hoy; necesitás que sea coherente.",
+    color:"#4F7B6B", soft:"#E1EBE7",
+    compatible:["ita","ifv"],
+    icon:'<circle cx="12" cy="12" r="1.4"/><path d="M12 2v3M12 19v3M22 12h-3M5 12H2M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1M18.4 18.4l-2.1-2.1M7.7 7.7 5.6 5.6" stroke-linecap="round"/>'
+  },
+  ifa: {
+    name:"Guardián/a de Historias",
+    lema:"Quien guarda las historias reales como si fueran propias.",
+    description:"Sos de quienes leen para entender a otras personas: memorias, biografías, testimonios. Te conmueve lo real más que lo inventado, y guardás cada historia con un cuidado casi custodio, como si el libro te hubiera confiado algo.",
+    color:"#A97A4A", soft:"#F0E4D6",
+    compatible:["ifv","rfa"],
+    icon:'<path d="M12 3l7 3v6c0 5-3 8-7 9-4-1-7-4-7-9V6l7-3z" stroke-linecap="round" stroke-linejoin="round"/>'
+  },
+  ifv: {
+    name:"Navegante de Sueños",
+    lema:"Quien no necesita que algo sea real para que sea verdadero.",
+    description:"Sos de quienes leen para abrir una puerta, no para cerrarla. Buscás en los libros lo que la vida cotidiana no siempre ofrece: mundos posibles, lógicas distintas, emociones más intensas porque están filtradas por la imaginación.",
+    color:"#D98CA0", soft:"#F6E3E9",
+    compatible:["itv","ifa"],
+    icon:'<path d="M12 3c-3 3-3 6 0 9s3 6 0 9" stroke-linecap="round"/><path d="M4 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0" stroke-linecap="round"/>'
+  },
+  rta: {
+    name:"Estratega de la Lectura",
+    lema:"Quien lee para entender el mundo, no para escapar de él.",
+    description:"Para vos, un libro es una herramienta tanto como una experiencia. Elegís tus lecturas con intención y disfrutás discutir lo que leíste, poner a prueba tus interpretaciones contra las de otros y encontrar el argumento que no habías visto.",
+    color:"#B4863A", soft:"#F1E6D2",
+    compatible:["rtv","ita"],
+    icon:'<path d="M4 21V9l8-6 8 6v12M9 21v-6h6v6" stroke-linecap="round" stroke-linejoin="round"/>'
+  },
+  rtv: {
+    name:"Arquitecto/a de Mundos",
+    lema:"Quien no lee un mundo: lo construye junto a otros.",
+    description:"Te apasionan las sagas, el worldbuilding, los universos con reglas propias y mapas al final del libro. No te alcanza con habitarlos solo/a: querés diseccionarlos con alguien más y detectar la inconsistencia que nadie más vio.",
+    color:"#8B6F8E", soft:"#ECE5EC",
+    compatible:["rfv","rta"],
+    icon:'<path d="M5 21V10l7-6 7 6v11M9 21v-5h6v5M5 14h3M16 14h3" stroke-linecap="round" stroke-linejoin="round"/>'
+  },
+  rfa: {
+    name:"Narrador/a Social",
+    lema:"Quien convierte cada libro en una conversación.",
+    description:"Para vos, un libro no está completo hasta que lo compartís. Te conmueven las historias reales, las que podrían pasarle a cualquiera, y necesitás contarlas, recomendarlas, discutirlas. Tu lectura es profundamente social — casi tanto como emocional.",
+    color:"#8FAE93", soft:"#E7EFE8",
+    compatible:["ifa","rfv"],
+    icon:'<path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM16 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 21c0-3.3 2.7-6 6-6s6 2.7 6 6M13 15.5c2.8.3 5 2.7 5 5.5" stroke-linecap="round" stroke-linejoin="round"/>'
+  },
+  rfv: {
+    name:"Aventurero/a Emocional",
+    lema:"Quien lee para vivir algo, no solo para saberlo.",
+    description:"Buscás en los libros la misma intensidad que buscás en la vida: aventura, riesgo, emoción a flor de piel. Leer, para vos, es una experiencia que se vive mejor acompañado/a — de ahí que siempre termines convenciendo a alguien del club de leer lo mismo que vos.",
+    color:"#E2593F", soft:"#FBE4DF",
+    compatible:["rfa","rtv"],
+    icon:'<path d="M12 2 4 20h16L12 2z" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 12 8 20M12 12l4 8" stroke-linecap="round"/>'
+  },
+};
+
+/* ---------------- STATE ---------------- */
+let currentQuestion = 0;
+let myResultCode = null;
+const answers = [];
+
+const screenIntro = document.getElementById('screen-intro');
+const screenQuiz = document.getElementById('screen-quiz');
+const screenResult = document.getElementById('screen-result');
+const screenGallery = document.getElementById('screen-gallery');
+const screenTypeDetail = document.getElementById('screen-type-detail');
+const ALL_SCREENS = [screenIntro, screenQuiz, screenResult, screenGallery, screenTypeDetail];
+
+document.getElementById('start-btn').addEventListener('click', () => {
+  currentQuestion = 0;
+  answers.length = 0;
+  showScreen(screenQuiz);
+  renderQuestion();
+});
+
+document.getElementById('restart-btn').addEventListener('click', () => {
+  currentQuestion = 0;
+  answers.length = 0;
+  showScreen(screenIntro);
+});
+
+document.getElementById('see-all-btn').addEventListener('click', () => {
+  renderGallery();
+  showScreen(screenGallery);
+});
+
+document.getElementById('gallery-back-btn').addEventListener('click', () => {
+  showScreen(screenResult);
+});
+
+document.getElementById('detail-back-btn').addEventListener('click', () => {
+  showScreen(screenGallery);
+});
+
+function showScreen(el){
+  ALL_SCREENS.forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function renderGallery(){
+  const grid = document.getElementById('gallery-grid');
+  grid.innerHTML = '';
+  Object.keys(ARCHETYPES).forEach(code => {
+    const type = ARCHETYPES[code];
+    const item = document.createElement('button');
+    item.className = 'gallery-item';
+    item.style.setProperty('--gallery-color', type.color);
+    item.innerHTML = `
+      <span class="swatch"></span>
+      <span>
+        <span class="gallery-name">${type.name}</span><br>
+        <span class="gallery-code">N.º ${code.toUpperCase()}${code === myResultCode ? ' · tu tipo' : ''}</span>
+      </span>
+    `;
+    item.addEventListener('click', () => {
+      document.getElementById('detail-label').textContent = 'Pasaporte de ' + type.name;
+      fillPassport(document.getElementById('passport-card-detail'), code);
+      showScreen(screenTypeDetail);
+    });
+    grid.appendChild(item);
+  });
+}
+
+function renderQuestion(){
+  const q = QUESTIONS[currentQuestion];
+  document.getElementById('progress-label').textContent = `Pregunta ${currentQuestion+1} de ${QUESTIONS.length}`;
+  document.getElementById('progress-fill').style.width = `${(currentQuestion/QUESTIONS.length)*100}%`;
+  document.getElementById('question-text').textContent = q.text;
+
+  const optionsEl = document.getElementById('options');
+  optionsEl.innerHTML = '';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt.t;
+    btn.addEventListener('click', () => selectAnswer(opt.v));
+    optionsEl.appendChild(btn);
+  });
+
+  screenQuiz.querySelector('.quiz-card').style.animation = 'none';
+  void screenQuiz.querySelector('.quiz-card').offsetWidth;
+  screenQuiz.querySelector('.quiz-card').style.animation = 'fadeIn 0.4s ease';
+}
+
+function selectAnswer(value){
+  answers.push(value);
+  currentQuestion++;
+  if(currentQuestion < QUESTIONS.length){
+    renderQuestion();
+  } else {
+    document.getElementById('progress-fill').style.width = '100%';
+    setTimeout(showResult, 250);
+  }
+}
+
+function countLetter(letter){
+  return answers.filter(a => a === letter).length;
+}
+
+function calculateCode(){
+  const axis1 = countLetter('i') >= 3 ? 'i' : 'r';
+  const axis2 = countLetter('t') >= 3 ? 't' : 'f';
+  const axis3 = countLetter('a') >= 3 ? 'a' : 'v';
+  return axis1 + axis2 + axis3;
+}
+
+function fillPassport(container, code){
+  const type = ARCHETYPES[code];
+
+  container.style.setProperty('--type-accent', type.color);
+  container.style.setProperty('--type-accent-soft', type.soft);
+
+  container.querySelector('.doc-number').innerHTML = `N.º ${code.toUpperCase()}&nbsp;·&nbsp;${new Date().getFullYear()}`;
+  container.querySelector('.type-name').textContent = type.name;
+  container.querySelector('.lema').textContent = `"${type.lema}"`;
+  container.querySelector('.description').textContent = type.description;
+
+  container.querySelector('.emblem').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="${type.color}" stroke-width="1.4">${type.icon}</svg>`;
+
+  const pillsEl = container.querySelector('.trait-pills');
+  pillsEl.innerHTML = '';
+  code.split('').forEach(letter => {
+    const span = document.createElement('span');
+    span.textContent = TRAIT_LABELS[letter];
+    pillsEl.appendChild(span);
+  });
+
+  const compatEl = container.querySelector('.compatible-list');
+  compatEl.innerHTML = '';
+  type.compatible.forEach(compCode => {
+    const li = document.createElement('li');
+    li.textContent = ARCHETYPES[compCode].name;
+    compatEl.appendChild(li);
+  });
+
+  const today = new Date();
+  const dd = String(today.getDate()).padStart(2,'0');
+  const mm = String(today.getMonth()+1).padStart(2,'0');
+  const yyyy = today.getFullYear();
+  container.querySelector('.issued-date').textContent = `Expedido ${dd}.${mm}.${yyyy}`;
+}
+
+function showResult(){
+  myResultCode = calculateCode();
+  fillPassport(document.getElementById('passport-card'), myResultCode);
+  showScreen(screenResult);
+}
+
+function setupDownloadButton(buttonId, cardId){
+  document.getElementById(buttonId).addEventListener('click', function(){
+    const btn = this;
+    const card = document.getElementById(cardId);
+    btn.disabled = true;
+    const originalLabel = btn.textContent;
+    btn.textContent = 'Generando…';
+    html2canvas(card, { backgroundColor: '#FBF8F1', scale: 3, useCORS: true }).then(function(canvas){
+      const link = document.createElement('a');
+      const name = card.querySelector('.type-name').textContent
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+      link.download = `pasaporte-${name || 'lector'}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      btn.disabled = false;
+      btn.textContent = originalLabel;
+    }).catch(function(err){
+      console.error(err);
+      btn.disabled = false;
+      btn.textContent = 'Reintentar descarga';
+    });
+  });
+}
+
+setupDownloadButton('download-btn', 'passport-card');
+setupDownloadButton('download-detail-btn', 'passport-card-detail');
+</script>
+
+</body>
+</html>
